@@ -66,6 +66,7 @@ export const Navbar = () => {
 
   const uploadHref = "/upload";
   const profileHref = isAuthenticated && profile?.username ? `/u/${profile.username}` : (isAuthenticated ? "/u/profile" : "/sign-in?next=%2Fprofile");
+  const dashboardHref = profile?.role === "admin" ? "/admin" : "/dashboard";
 
   return (
     <>
@@ -171,9 +172,9 @@ export const Navbar = () => {
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
-                    <Link href="/dashboard" className="cursor-pointer">
+                    <Link href={dashboardHref} className="cursor-pointer">
                       <LayoutDashboard className="mr-2 h-4 w-4" />
-                      Dashboard
+                      {profile?.role === "admin" ? "Admin Panel" : "Dashboard"}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
@@ -227,7 +228,7 @@ export const Navbar = () => {
                 ...(isAuthenticated
                   ? [
                       { label: "Wallet", href: "/wallet" },
-                      { label: "Dashboard", href: "/dashboard" },
+                      { label: profile?.role === "admin" ? "Admin Panel" : "Dashboard", href: dashboardHref },
                       { label: "Coin", href: "/coins" },
                     ]
                   : [

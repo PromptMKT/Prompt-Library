@@ -91,9 +91,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const bootstrap = async () => {
       const { data } = await supabase.auth.getSession();
       if (!mounted) return;
+      
+      const sessionUser = data.session?.user ?? null;
       setSession(data.session ?? null);
-      setUser(data.session?.user ?? null);
-      setLoading(false);
+      setUser(sessionUser);
+      
+      // If there's no user, we can finish loading immediately
+      if (!sessionUser) {
+        setLoading(false);
+      }
     };
 
     bootstrap();
@@ -101,7 +107,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession ?? null);
       setUser(nextSession?.user ?? null);
-      setLoading(false);
+      if (!nextSession?.user) {
+        setLoading(false);
+      }
     });
 
     return () => {
@@ -111,7 +119,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    refreshProfile();
+    if (user) {
+      refreshProfile().finally(() => {
+        setLoading(false);
+      });
+    }
   }, [user?.id]);
 
   const signOut = async () => {

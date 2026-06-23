@@ -29,3 +29,43 @@ export async function createServerSupabaseClient() {
 
 // Alias for standard Next.js Supabase naming convention
 export const createClient = createServerSupabaseClient;
+
+// Admin client that bypasses RLS using Service Role Key
+export async function createAdminClient() {
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    console.warn("SUPABASE_SERVICE_ROLE_KEY is missing! Using standard client with RLS.");
+    return createClient();
+  }
+  
+  return createServerClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return [];
+        },
+        setAll() {}
+      },
+    }
+  );
+}
+
+// Untyped admin client — used for tables not in database.types.ts (new tables created after type generation)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function createRawAdminClient(): Promise<any> {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    console.warn("SUPABASE_SERVICE_ROLE_KEY is missing! Using anon key for raw admin client.");
+  }
+  return createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    key,
+    {
+      cookies: {
+        getAll() { return []; },
+        setAll() {}
+      },
+    }
+  );
+}

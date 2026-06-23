@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard Preview</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            // Dark Mode Values (default for this preview)
+            background: 'var(--bg-main)',
+            foreground: 'var(--text-primary)',
+            card: 'var(--bg-surface)',
+            'card-foreground': 'var(--text-secondary)',
+            primary: 'var(--accent-primary)',
+            'primary-foreground': '#FFFFFF',
+            secondary: 'var(--bg-soft)',
+            'secondary-foreground': 'var(--text-primary)',
+            muted: 'var(--text-muted)',
+            'muted-foreground': 'var(--text-muted)',
+            border: 'var(--border-color)',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    
+    :root {
+      /* Light Mode Tokens */
+      --bg-main: #F5F7FB;
+      --bg-surface: #FFFFFF;
+      --bg-soft: #EEF0FA;
+      --text-primary: #1A0B3B;
+      --text-secondary: #4B5563;
+      --text-muted: #6B5B9A;
+      --border-color: rgba(124, 58, 237, 0.12);
+      --accent-primary: #7C3AED;
+      --gradient-radial: radial-gradient(circle at 50% -20%, rgba(124, 58, 237, 0.08), transparent 50%),
+                         radial-gradient(circle at 0% 100%, rgba(124, 58, 237, 0.03), transparent 40%),
+                         radial-gradient(circle at 100% 100%, rgba(124, 58, 237, 0.03), transparent 40%);
+    }
+
+    .dark {
+      /* Dark Mode Tokens */
+      --bg-main: #0B0B0F;
+      --bg-surface: #181824;
+      --bg-soft: #1F1F2E;
+      --text-primary: #FFFFFF;
+      --text-secondary: #A1A1AA;
+      --text-muted: #71717A;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --accent-primary: #8B5CF6;
+      --gradient-radial: radial-gradient(circle at 50% -20%, rgba(139, 92, 246, 0.08), transparent 50%),
+                         radial-gradient(circle at 0% 100%, rgba(139, 92, 246, 0.03), transparent 40%),
+                         radial-gradient(circle at 100% 100%, rgba(139, 92, 246, 0.03), transparent 40%);
+    }
+
+    body {
+      background-color: var(--bg-main);
+      background-image: var(--gradient-radial);
+      background-attachment: fixed;
+      color: var(--text-secondary);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .glass-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .dark .glass-card {
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+
+    .glass-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+      border-color: var(--accent-primary);
+    }
+
+    .dark .glass-card:hover {
+      box-shadow: 0 10px 30px rgba(139,92,246,0.15);
+    }
+
+    .nav-item.active {
+      background-color: rgba(124, 58, 237, 0.1);
+      color: var(--accent-primary);
+    }
+    .dark .nav-item.active {
+      background-color: rgba(139, 92, 246, 0.1);
+    }
+    .nav-item.active .active-indicator {
+      display: block;
+    }
+    .nav-item .active-indicator {
+      display: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex">
+
+  <!-- Admin Sidebar Mockup -->
+  <aside class="w-64 border-r border-border bg-background/50 backdrop-blur-xl flex flex-col p-5 hidden lg:flex transition-colors">
+    <div class="mb-8 flex items-center gap-3 px-4">
+      <div class="w-8 h-8 rounded bg-primary flex items-center justify-center font-bold text-white shadow-[0_0_15px_rgba(139,92,246,0.5)]">P</div>
+      <span class="font-black text-lg tracking-tight text-foreground">PromptVault</span>
+    </div>
+    
+    <div class="mb-4 px-4">
+      <p class="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Admin Panel</p>
+    </div>
+
+    <nav class="grow space-y-1">
+      <a href="#" onclick="switchTab('overview')" id="nav-overview" class="nav-item active flex items-center gap-4 px-4 py-3 rounded-2xl text-muted-foreground hover:bg-secondary/80 hover:text-foreground transition-all group relative overflow-hidden">
+        <div class="active-indicator absolute left-0 w-1.5 h-6 bg-primary rounded-r-full shadow-[0_0_10px_rgba(139,92,246,0.8)] z-20"></div>
+        <i data-lucide="layout-dashboard" class="w-5 h-5 group-hover:text-primary transition-colors"></i>
+        <span class="font-bold text-sm tracking-tight text-foreground">Overview</span>
+      </a>
+      <a href="#" onclick="switchTab('users')" id="nav-users" class="nav-item flex items-center gap-4 px-4 py-3 rounded-2xl text-muted-foreground hover:bg-secondary/80 hover:text-foreground transition-all group relative overflow-hidden">
+        <div class="active-indicator absolute left-0 w-1.5 h-6 bg-primary rounded-r-full shadow-[0_0_10px_rgba(139,92,246,0.8)] z-20"></div>
+        <i data-lucide="users" class="w-5 h-5 group-hover:text-primary transition-colors"></i>
+        <span class="font-bold text-sm tracking-tight text-foreground">Users</span>
+      </a>
+      <a href="#" onclick="switchTab('prompts')" id="nav-prompts" class="nav-item flex items-center gap-4 px-4 py-3 rounded-2xl text-muted-foreground hover:bg-secondary/80 hover:text-foreground transition-all group relative overflow-hidden">
+        <div class="active-indicator absolute left-0 w-1.5 h-6 bg-primary rounded-r-full shadow-[0_0_10px_rgba(139,92,246,0.8)] z-20"></div>
+        <i data-lucide="file-text" class="w-5 h-5 group-hover:text-primary transition-colors"></i>
+        <span class="font-bold text-sm tracking-tight text-foreground">Prompts</span>
+      </a>
+      <a href="#" onclick="switchTab('profile')" id="nav-profile" class="nav-item flex items-center gap-4 px-4 py-3 rounded-2xl text-muted-foreground hover:bg-secondary/80 hover:text-foreground transition-all group relative overflow-hidden">
+        <div class="active-indicator absolute left-0 w-1.5 h-6 bg-primary rounded-r-full shadow-[0_0_10px_rgba(139,92,246,0.8)] z-20"></div>
+        <i data-lucide="user" class="w-5 h-5 group-hover:text-primary transition-colors"></i>
+        <span class="font-bold text-sm tracking-tight text-foreground">Admin Profile</span>
+      </a>
+    </nav>
+
+    <div class="pt-6 border-t border-border mt-auto">
+      <div class="p-4 rounded-2xl bg-secondary/50 border border-border flex items-center gap-3 transition-colors">
+        <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-bold text-xs shadow-[0_0_10px_rgba(139,92,246,0.4)]">SA</div>
+        <div>
+          <p class="text-xs font-bold text-foreground">Super Admin</p>
+          <p class="text-[10px] text-primary uppercase font-black tracking-widest">Administrator</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="flex-1 flex flex-col relative overflow-hidden">
+    
+    <!-- Navbar Mockup -->
+    <header class="h-16 border-b border-border bg-background/40 backdrop-blur-md flex items-center px-8 justify-between sticky top-0 z-10 transition-colors">
+      <div class="flex items-center gap-4 text-sm font-bold text-muted-foreground">
+        <span class="text-foreground">Admin</span>
+        <span>/</span>
+        <span class="text-primary" id="breadcrumb">Overview</span>
+      </div>
+      <div>
+        <button onclick="toggleTheme()" class="p-2 rounded-xl border border-border bg-card text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 text-sm font-bold shadow-sm">
+          <i data-lucide="moon" id="theme-icon" class="w-4 h-4"></i>
+          <span id="theme-text">Dark Mode</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="flex-1 overflow-y-auto">
+      
+      <!-- TAB: OVERVIEW -->
+      <main id="tab-overview" class="p-8 space-y-6 block">
+        <header class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+          <div>
+            <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground">Overview</h1>
+            <p class="text-muted-foreground mt-1">Platform metrics and recent activity</p>
+          </div>
+          <div class="h-10 px-4 rounded-xl border border-border bg-secondary/50 text-sm font-bold text-foreground inline-flex items-center gap-2 shadow-lg backdrop-blur-md">
+            <div class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)] animate-pulse"></div>
+            Live Data
+          </div>
+        </header>
+
+        <!-- Stats Grid -->
+        <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <article class="glass-card rounded-2xl p-5 relative overflow-hidden group">
+            <div class="flex items-center justify-between">
+              <p class="text-sm text-card-foreground font-semibold">Total Users</p>
+              <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <i data-lucide="users" class="w-4 h-4 text-primary"></i>
+              </div>
+            </div>
+            <p class="text-4xl font-black mt-3 text-foreground">12,450</p>
+          </article>
+          <article class="glass-card rounded-2xl p-5 relative overflow-hidden group">
+            <div class="flex items-center justify-between">
+              <p class="text-sm text-card-foreground font-semibold">Total Prompts</p>
+              <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <i data-lucide="file-text" class="w-4 h-4 text-primary"></i>
+              </div>
+            </div>
+            <p class="text-4xl font-black mt-3 text-foreground">3,892</p>
+          </article>
+          <article class="glass-card rounded-2xl p-5 relative overflow-hidden group">
+            <div class="flex items-center justify-between">
+              <p class="text-sm text-card-foreground font-semibold">Total Revenue</p>
+              <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <i data-lucide="dollar-sign" class="w-4 h-4 text-primary"></i>
+              </div>
+            </div>
+            <p class="text-4xl font-black mt-3 text-transparent bg-clip-text bg-gradient-to-r from-primary to-purple-400">₹ 1.2M</p>
+          </article>
+          <article class="glass-card rounded-2xl p-5 relative overflow-hidden group">
+            <div class="flex items-center justify-between">
+              <p class="text-sm text-card-foreground font-semibold">Total Reviews</p>
+              <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <i data-lucide="star" class="w-4 h-4 text-primary"></i>
+              </div>
+            </div>
+            <p class="text-4xl font-black mt-3 text-primary">450</p>
+          </article>
+        </div>
+
+        <!-- Charts Section Mockup -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- Revenue Area Chart -->
+          <article class="glass-card rounded-2xl overflow-hidden flex flex-col lg:col-span-2">
+            <div class="px-5 py-4 border-b border-border flex items-center justify-between bg-secondary/20">
+              <h2 class="text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
+                <i data-lucide="activity" class="w-5 h-5 text-primary"></i>
+                Revenue Over Time
+              </h2>
+            </div>
+            <div class="p-5 flex-1 min-h-[300px] relative">
+              <canvas id="revenueChart"></canvas>
+            </div>
+          </article>
+
+          <!-- Top Prompts Bar Chart -->
+          <article class="glass-card rounded-2xl overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-border flex items-center justify-between bg-secondary/20">
+              <h2 class="text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
+                <i data-lucide="file-text" class="w-5 h-5 text-primary"></i>
+                Top Selling Prompts
+              </h2>
+            </div>
+            <div class="p-5 flex-1 min-h-[300px] relative">
+              <canvas id="promptsChart"></canvas>
+            </div>
+          </article>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <article class="glass-card rounded-2xl overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-border flex items-center justify-between bg-secondary/30">
+              <h2 class="text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
+                <i data-lucide="trending-up" class="w-5 h-5 text-primary"></i> Recent Purchases
+              </h2>
+            </div>
+            <div class="p-0 flex-1">
+              <ul class="divide-y divide-border">
+                <li class="p-4 hover:bg-secondary/40 transition-colors flex items-center justify-between group">
+                  <div>
+                    <p class="font-semibold text-foreground group-hover:text-primary transition-colors">SEO ChatGPT Framework</p>
+                    <p class="text-sm text-muted-foreground mt-0.5">Buyer: <span class="font-medium text-foreground">marketing_pro</span></p>
+                  </div>
+                  <div class="text-right">
+                    <p class="font-bold text-primary">₹ 500</p>
+                    <p class="text-xs text-muted-foreground mt-0.5">2m ago</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </article>
+          <article class="glass-card rounded-2xl overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-border flex items-center justify-between bg-secondary/30">
+              <h2 class="text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
+                <i data-lucide="users" class="w-5 h-5 text-primary"></i> New Users
+              </h2>
+            </div>
+            <div class="p-0 flex-1">
+              <ul class="divide-y divide-border">
+                <li class="p-4 hover:bg-secondary/40 transition-colors flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-bold text-sm">AL</div>
+                    <div>
+                      <p class="font-bold text-foreground">₹ 299</p>
+                      <p class="font-semibold text-foreground">alex_designer</p>
+                      <span class="text-[10px] uppercase tracking-widest font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500">SELLER</span>
+                    </div>
+                  </div>
+                  <p class="text-xs text-muted-foreground">just now</p>
+                </li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </main>
+
+      <!-- TAB: USERS -->
+      <main id="tab-users" class="p-8 space-y-6 hidden">
+        <header class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+          <div>
+            <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground flex items-center gap-3">
+              <i data-lucide="users" class="w-10 h-10 text-primary"></i> Users
+            </h1>
+            <p class="text-muted-foreground mt-1">Manage user accounts and roles</p>
+          </div>
+        </header>
+
+        <article class="glass-card rounded-2xl overflow-hidden">
+          <div class="p-5 flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-border bg-secondary/10">
+            <div class="relative w-full sm:max-w-xs">
+              <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"></i>
+              <input type="text" placeholder="Search users..." class="w-full h-10 pl-9 pr-4 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all text-foreground">
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-border text-muted-foreground bg-secondary/30">
+                  <th class="text-left py-4 px-5 font-black uppercase tracking-widest text-[10px]">User</th>
+                  <th class="text-left py-4 px-5 font-black uppercase tracking-widest text-[10px]">Role</th>
+                  <th class="text-left py-4 px-5 font-black uppercase tracking-widest text-[10px]">Status</th>
+                  <th class="text-right py-4 px-5 font-black uppercase tracking-widest text-[10px]">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border text-foreground">
+                <tr class="hover:bg-secondary/40 transition-colors">
+                  <td class="py-3 px-5">
+                    <div class="flex items-center gap-3">
+                      <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs uppercase">MA</div>
+                      <span class="font-semibold">marketing_pro</span>
+                    </div>
+                  </td>
+                  <td class="py-3 px-5"><span class="px-2 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-500">SELLER</span></td>
+                  <td class="py-3 px-5"><span class="flex items-center gap-1.5 text-xs font-medium text-emerald-500"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Active</span></td>
+                  <td class="py-3 px-5 text-right">
+                    <button class="p-2 rounded-lg hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors" title="Make Admin"><i data-lucide="shield-check" class="w-4 h-4"></i></button>
+                    <button class="p-2 rounded-lg hover:bg-rose-500/10 text-muted-foreground hover:text-rose-500 transition-colors" title="Deactivate User"><i data-lucide="x-circle" class="w-4 h-4"></i></button>
+                    <button class="p-2 rounded-lg hover:bg-rose-500/10 text-muted-foreground hover:text-rose-500 transition-colors" title="Delete User"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </main>
+
+      <!-- TAB: PROMPTS -->
+      <main id="tab-prompts" class="p-8 space-y-6 hidden">
+        <header class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+          <div>
+            <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground flex items-center gap-3">
+              <i data-lucide="file-text" class="w-10 h-10 text-primary"></i> Prompts
+            </h1>
+            <p class="text-muted-foreground mt-1">Manage and moderate platform content</p>
+          </div>
+        </header>
+        
+        <article class="glass-card rounded-2xl overflow-hidden">
+          <div class="p-5 flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-border bg-secondary/10">
+            <div class="relative w-full sm:max-w-xs">
+              <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"></i>
+              <input type="text" placeholder="Search prompts..." class="w-full h-10 pl-9 pr-4 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all text-foreground">
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-border text-muted-foreground bg-secondary/30">
+                  <th class="text-left py-4 px-5 font-black uppercase tracking-widest text-[10px]">Title</th>
+                  <th class="text-left py-4 px-5 font-black uppercase tracking-widest text-[10px]">Status</th>
+                  <th class="text-right py-4 px-5 font-black uppercase tracking-widest text-[10px]">Price</th>
+                  <th class="text-right py-4 px-5 font-black uppercase tracking-widest text-[10px]">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border text-foreground">
+                <tr class="hover:bg-secondary/40 transition-colors">
+                  <td class="py-3 px-5 font-semibold">SEO Content Generator</td>
+                  <td class="py-3 px-5"><span class="px-2 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-500">Live</span></td>
+                  <td class="py-3 px-5 text-right font-semibold text-primary">₹ 100</td>
+                  <td class="py-3 px-5 text-right">
+                    <button class="p-2 rounded-lg hover:bg-amber-500/10 text-muted-foreground hover:text-amber-500 transition-colors" title="Unpublish Prompt"><i data-lucide="eye-off" class="w-4 h-4"></i></button>
+                    <button class="p-2 rounded-lg hover:bg-rose-500/10 text-muted-foreground hover:text-rose-500 transition-colors" title="Delete Prompt"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </main>
+
+      <!-- TAB: PROFILE -->
+      <main id="tab-profile" class="p-8 space-y-6 hidden max-w-4xl">
+        <header class="flex flex-col gap-2">
+          <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground flex items-center gap-3">
+            <i data-lucide="user" class="w-10 h-10 text-primary"></i> Admin Profile
+          </h1>
+          <p class="text-muted-foreground">Manage your personal admin account settings</p>
+        </header>
+
+        <div class="grid md:grid-cols-[280px_1fr] gap-6">
+          <article class="glass-card rounded-2xl p-6 flex flex-col items-center text-center gap-4 h-fit">
+            <div class="w-32 h-32 rounded-full bg-primary/10 flex items-center justify-center text-primary font-black text-4xl uppercase border-4 border-background shadow-xl">
+              SA
+            </div>
+            <div>
+              <p class="font-bold text-lg text-foreground">Super Admin</p>
+              <div class="flex items-center justify-center gap-1.5 mt-1 text-emerald-500 font-bold text-xs uppercase tracking-widest bg-emerald-500/10 w-fit mx-auto px-3 py-1 rounded-full border border-emerald-500/20">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Administrator
+              </div>
+            </div>
+          </article>
+
+          <article class="glass-card rounded-2xl overflow-hidden">
+            <form class="flex flex-col h-full" onsubmit="event.preventDefault()">
+              <div class="p-6 space-y-5 flex-1">
+                <div>
+                  <label class="block text-sm font-bold text-foreground mb-1.5">Email Address</label>
+                  <div class="relative">
+                    <i data-lucide="mail" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"></i>
+                    <input type="email" disabled value="admin@promptvault.com" class="w-full h-11 pl-10 pr-4 rounded-xl border border-border bg-secondary/50 text-muted-foreground text-sm cursor-not-allowed">
+                  </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-5">
+                  <div>
+                    <label class="block text-sm font-bold text-foreground mb-1.5">Username</label>
+                    <input type="text" value="admin123" class="w-full h-11 px-4 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all text-foreground">
+                  </div>
+                  <div>
+                    <label class="block text-sm font-bold text-foreground mb-1.5">Display Name</label>
+                    <input type="text" value="Super Admin" class="w-full h-11 px-4 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all text-foreground">
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-6 border-t border-border bg-secondary/30 flex justify-end">
+                <button type="submit" class="h-11 px-6 rounded-xl bg-primary text-white text-sm font-black inline-flex items-center gap-2 hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20">
+                  <i data-lucide="save" class="w-4 h-4"></i> Save Changes
+                </button>
+              </div>
+            </form>
+          </article>
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // Chart.js Configuration
+    document.addEventListener('DOMContentLoaded', function() {
+      // Setup Revenue Area Chart
+      const revCtx = document.getElementById('revenueChart').getContext('2d');
+      const gradient = revCtx.createLinearGradient(0, 0, 0, 300);
+      gradient.addColorStop(0, 'rgba(139, 92, 246, 0.4)');
+      gradient.addColorStop(1, 'rgba(139, 92, 246, 0.0)');
+
+      new Chart(revCtx, {
+        type: 'line',
+        data: {
+          labels: ['May 1', 'May 5', 'May 10', 'May 15', 'May 20', 'May 25', 'May 30'],
+          datasets: [{
+            label: 'Revenue',
+            data: [1200, 1900, 1500, 2200, 1800, 2800, 3100],
+            borderColor: '#8B5CF6',
+            backgroundColor: gradient,
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#8B5CF6',
+            pointBorderColor: '#fff',
+            pointRadius: 4,
+            pointHoverRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#181824',
+              titleColor: '#A1A1AA',
+              bodyColor: '#8B5CF6',
+              borderColor: 'rgba(255,255,255,0.1)',
+              borderWidth: 1,
+              padding: 10,
+              displayColors: false,
+              callbacks: {
+                label: function(context) {
+                  return '₹ ' + context.parsed.y;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false, drawBorder: false },
+              ticks: { color: 'rgba(255,255,255,0.5)', font: { size: 11 } }
+            },
+            y: {
+              grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
+              ticks: { 
+                color: 'rgba(255,255,255,0.5)', 
+                font: { size: 11 },
+                callback: function(value) { return '₹ ' + value; }
+              }
+            }
+          }
+        }
+      });
+
+      // Setup Prompts Bar Chart
+      const promptsCtx = document.getElementById('promptsChart').getContext('2d');
+      new Chart(promptsCtx, {
+        type: 'bar',
+        data: {
+          labels: ['SEO Prompt', 'Midjourney', 'React GPT', 'Copywriter', 'Python Helper'],
+          datasets: [{
+            label: 'Sales',
+            data: [350, 220, 180, 150, 120],
+            backgroundColor: '#8B5CF6',
+            borderRadius: 4,
+            barThickness: 16
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#181824',
+              bodyColor: '#FFFFFF',
+              borderColor: 'rgba(255,255,255,0.1)',
+              borderWidth: 1,
+              displayColors: false
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
+              ticks: { display: false }
+            },
+            y: {
+              grid: { display: false, drawBorder: false },
+              ticks: { color: 'rgba(255,255,255,0.7)', font: { size: 11 } }
+            }
+          }
+        }
+      });
+    });
+
+    // Tab Switching Logic
+    function switchTab(tabId) {
+      // Hide all tabs
+      document.getElementById('tab-overview').classList.add('hidden');
+      document.getElementById('tab-users').classList.add('hidden');
+      document.getElementById('tab-prompts').classList.add('hidden');
+      document.getElementById('tab-profile').classList.add('hidden');
+
+      // Remove active class from all nav items
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+      // Show selected tab and set nav active
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+      document.getElementById('nav-' + tabId).classList.add('active');
+
+      // Update Breadcrumb
+      document.getElementById('breadcrumb').innerText = tabId.charAt(0).toUpperCase() + tabId.slice(1);
+    }
+
+    // Dark/Light Mode Toggle
+    let isDark = true;
+    function toggleTheme() {
+      isDark = !isDark;
+      const htmlEl = document.documentElement;
+      const themeIcon = document.getElementById('theme-icon');
+      const themeText = document.getElementById('theme-text');
+      
+      if (isDark) {
+        htmlEl.classList.add('dark');
+        themeIcon.setAttribute('data-lucide', 'moon');
+        themeText.innerText = 'Dark Mode';
+      } else {
+        htmlEl.classList.remove('dark');
+        themeIcon.setAttribute('data-lucide', 'sun');
+        themeText.innerText = 'Light Mode';
+      }
+      lucide.createIcons();
+    }
+  </script>
+</body>
+</html>

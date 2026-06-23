@@ -75,7 +75,7 @@ export const Sidebar = () => {
 
     const name = profile?.display_name || user.email?.split('@')[0] || "User";
 
-    const profileLink = profile?.username ? `/u/${profile.username}` : "/u/profile";
+    const profileLink = profile?.role === "admin" ? "/admin" : (profile?.username ? `/u/${profile.username}` : "/u/profile");
 
     return (
       <div className="pt-6 border-t border-border/40 mt-auto">
@@ -85,7 +85,7 @@ export const Sidebar = () => {
           </div>
           <div className="min-w-0">
             <p className="text-xs font-bold text-foreground truncate max-w-[100px]">{name}</p>
-            <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">{profile?.role || "Creator"}</p>
+            <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">{profile?.role === "admin" ? "Admin Panel" : (profile?.role || "Creator")}</p>
           </div>
         </Link>
       </div>

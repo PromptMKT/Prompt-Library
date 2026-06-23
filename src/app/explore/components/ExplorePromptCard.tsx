@@ -28,20 +28,6 @@ type ExplorePromptCardProps = {
   initialWishlisted?: boolean;
 };
 
-function withPromptPrefix(rawTitle: string): string {
-  const basePrefix = "prompt to";
-  const oldPrefix = "prompt to generate";
-  const trimmed = (rawTitle || "Untitled").trim();
-  const lowered = trimmed.toLowerCase();
-
-  if (lowered.startsWith(oldPrefix)) {
-    const rest = trimmed.slice(oldPrefix.length).trimStart();
-    return rest ? `Prompt to ${rest}` : "Prompt to";
-  }
-
-  if (lowered.startsWith(basePrefix)) return trimmed;
-  return `Prompt to ${trimmed}`;
-}
 
 function creatorInitials(name: string): string {
   if (!name) return "??";
@@ -121,7 +107,7 @@ export function ExplorePromptCard({
   };
 
   const router = useRouter();
-  const displayTitle = withPromptPrefix(title);
+  const displayTitle = (title || "Untitled").trim();
   const normalizedRating = Number.isFinite(rating) ? rating : 4.8;
   const listDescription = (description || title || "Untitled prompt").trim();
 
